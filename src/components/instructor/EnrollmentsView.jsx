@@ -13,7 +13,8 @@ const EnrollmentsView = () => {
 
   const fetchEnrollments = async () => {
     try {
-      const response = await fetch(`${GRADEBOOK_URL}/sections/${secNo}/enrollments`,
+      const response = await fetch(
+        `${GRADEBOOK_URL}/sections/${secNo}/enrollments`,
         {
           method: 'GET',
           headers: {
@@ -22,6 +23,7 @@ const EnrollmentsView = () => {
           },
         }
       );
+
       if (response.ok) {
         const data = await response.json();
         setEnrollments(data);
@@ -32,33 +34,32 @@ const EnrollmentsView = () => {
     } catch (err) {
       setMessage(err);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchEnrollments()
+    fetchEnrollments();
   }, []);
 
   const handleGradeChange = (enrollmentId, grade) => {
-    setEnrollments(enrollments.map((enrollment) =>
-      enrollment.enrollmentId === enrollmentId
-        ? { ...enrollment, grade }
-        : enrollment
-    ));
+    setEnrollments(
+      enrollments.map((enrollment) =>
+        enrollment.enrollmentId === enrollmentId
+          ? { ...enrollment, grade }
+          : enrollment
+      )
+    );
   };
 
   const saveGrades = async () => {
     try {
-      const response = await fetch(
-        `${GRADEBOOK_URL}/sections/${secNo}/enrollments`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': sessionStorage.getItem('jwt'),
-          },
-          body: JSON.stringify(enrollments),
-        }
-      );
+      const response = await fetch(`${GRADEBOOK_URL}/enrollments`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': sessionStorage.getItem('jwt'),
+        },
+        body: JSON.stringify(enrollments),
+      });
 
       if (response.ok) {
         setMessage('Grades saved successfully.');
@@ -72,11 +73,18 @@ const EnrollmentsView = () => {
     }
   };
 
-  const headers = ['enrollment id', 'student id', 'name', 'email', 'grade'];
+  const headers = [
+    'enrollment id',
+    'student id',
+    'name',
+    'email',
+    'grade'
+  ];
 
   return (
     <>
       <h3>{courseId}-{secId} Enrollments</h3>
+
       <Messages response={message} />
 
       <table className="Center">
@@ -113,10 +121,10 @@ const EnrollmentsView = () => {
       </table>
 
       <button id="saveGradesButton" onClick={saveGrades}>
-        Save
+        Save Grades
       </button>
     </>
   );
-}
+};
 
 export default EnrollmentsView;
