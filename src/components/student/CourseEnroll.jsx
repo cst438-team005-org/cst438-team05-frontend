@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { confirmAlert } from 'react-confirm-alert'; // Import
+import {useState, useEffect} from 'react';
+import {confirmAlert} from 'react-confirm-alert'; // Import
 import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
-import { REGISTRAR_URL } from '../../Constants';
+import {REGISTRAR_URL} from '../../Constants';
 import Messages from '../Messages';
 
 const CourseEnroll = (props) => {
@@ -15,13 +15,13 @@ const CourseEnroll = (props) => {
     // get list of open sections for enrollment
     try {
       const response = await fetch(`${REGISTRAR_URL}/sections/open`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': sessionStorage.getItem('jwt'),
-          },
-        }
+          {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': sessionStorage.getItem('jwt'),
+            },
+          }
       );
       if (response.ok) {
         const data = await response.json();
@@ -40,20 +40,86 @@ const CourseEnroll = (props) => {
     fetchSections();
   }, []);
 
-
-
-  const headers = ['section No', 'year', 'semester', 'course Id', 'section', 'title', 'building', 'room', 'times', 'instructor', ''];
+  const headers = ['section No', 'year', 'semester', 'course Id', 'section',
+    'title', 'building', 'room', 'times', 'instructor', ''];
 
   return (
-    <div>
-      <Messages response={message} />
-      <h3>Open Sections Available for Enrollment</h3>
-      <p>To be implemented. Display a table of sections that are open for enrollment with columns in headers.
-        The last column is an "Add" button that when clicked will first confirm that user want to add
-        the course, then adds the course to the students schedule.
-      </p>
+      <div>
+        <Messages response={message}/>
+        <h3>Open Sections Available for Enrollment</h3>
+        <table className="Center">
+          <thead>
+          <tr>
+            {headers.map((header, idx) => (
+                <th key={idx}>{header}</th>
+            ))}
+          </tr>
+          </thead>
 
-    </div>
+          <tbody>
+          {sections.map((section) => (
+              <tr key={section.secNo}>
+                <td>{section.secNo}</td>
+                <td>{section.year}</td>
+                <td>{section.semester}</td>
+                <td>{section.courseId}</td>
+                <td>{section.secId}</td>
+                <td>{section.title}</td>
+                <td>{section.building}</td>
+                <td>{section.room}</td>
+                <td>{section.times}</td>
+                <td>{section.instructorName}</td>
+                <td>
+                  <button
+                      onClick={() =>
+                          confirmAlert({
+                            title: 'Confirm enrollment',
+                            message: `Do you want to add ${section.courseId}-${section.secId}?`,
+                            buttons: [
+                              {
+                                label: 'Yes',
+                                onClick: async () => {
+                                  try {
+                                    const response = await fetch(
+                                        `${REGISTRAR_URL}/enrollments/sections/${section.secNo}`,
+                                        {
+                                          method: 'POST',
+                                          headers: {
+                                            'Content-Type': 'application/json',
+                                            'Authorization': sessionStorage.getItem(
+                                                'jwt'),
+                                          },
+                                        }
+                                    );
+
+                                    if (response.ok) {
+                                      setMessage('Course added');
+                                      fetchSections();
+                                    } else {
+                                      const body = await response.json();
+                                      setMessage(body);
+                                    }
+                                  } catch (err) {
+                                    setMessage(err);
+                                  }
+                                },
+                              },
+                              {
+                                label: 'No',
+                              },
+                            ],
+                          })
+                      }
+                  >
+                    Add
+                  </button>
+                </td>
+              </tr>
+          ))}
+          </tbody>
+        </table>
+
+      </div>
   );
 }
 

@@ -1,7 +1,5 @@
-import { useState, useEffect } from 'react';
-import { REGISTRAR_URL } from '../../Constants';
-import Messages from '../Messages';
-
+import {useState, useEffect} from 'react';
+import {REGISTRAR_URL} from '../../Constants';
 
 const Transcript = () => {
 
@@ -11,13 +9,13 @@ const Transcript = () => {
   const fetchData = async () => {
     try {
       const response = await fetch(`${REGISTRAR_URL}/transcripts`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': sessionStorage.getItem('jwt'),
-          },
-        }
+          {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': sessionStorage.getItem('jwt'),
+            },
+          }
       );
 
       if (response.ok) {
@@ -36,16 +34,37 @@ const Transcript = () => {
     fetchData();
   }, []);
 
-  const headers = ['Year', 'Semester', 'CourseId', 'Section', 'Title', 'Credits', 'Grade'];
+  const headers = ['Year', 'Semester', 'CourseId', 'Section', 'Title',
+    'Credits', 'Grade'];
 
   return (
-    <>
-      <h3>Transcript</h3>
-      <p>To be implemented.  Display a table showing the course a student has taken.
-        The table columns are given in headers.
-      </p>
+      <>
+        <h3>Transcript</h3>
+        <table className="Center">
+          <thead>
+          <tr>
+            {headers.map((header, idx) => (
+                <th key={idx}>{header}</th>
+            ))}
+          </tr>
+          </thead>
 
-    </>
+          <tbody>
+          {courses.map((course) => (
+              <tr key={course.enrollmentId}>
+                <td>{course.year}</td>
+                <td>{course.semester}</td>
+                <td>{course.courseId}</td>
+                <td>{course.sectionId}</td>
+                <td>{course.title}</td>
+                <td>{course.credits}</td>
+                <td>{course.grade ?? ''}</td>
+              </tr>
+          ))}
+          </tbody>
+        </table>
+
+      </>
   );
 }
 
