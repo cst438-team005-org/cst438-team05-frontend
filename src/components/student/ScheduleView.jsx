@@ -50,11 +50,73 @@ const ScheduleView = () => {
     <div>
       <Messages response={message} />
       <SelectTerm buttonText="Get Schedule" onClick={prefetchEnrollments} />
-      <p>To be implemented.  Display a table with the sections the student is enrolled in for the given term.
-        For each section, display the columns as given in headings.
-        For each table row, a Drop button will allow the student to drop the section.
-        Confirm that the user wants to drop before doing the REST delete request.
-      </p>
+      <table className="Center">
+        <thead>
+        <tr>
+          {headings.map((heading, idx) => (
+              <th key={idx}>{heading}</th>
+          ))}
+        </tr>
+        </thead>
+
+        <tbody>
+        {enrollments.map((enrollment) => (
+            <tr key={enrollment.enrollmentId}>
+              <td>{enrollment.enrollmentId}</td>
+              <td>{enrollment.sectionNo}</td>
+              <td>{enrollment.courseId}</td>
+              <td>{enrollment.sectionId}</td>
+              <td>{enrollment.building}</td>
+              <td>{enrollment.room}</td>
+              <td>{enrollment.times}</td>
+              <td>
+                <button
+                    onClick={() =>
+                        confirmAlert({
+                          title: 'Confirm drop',
+                          message: `Do you want to drop ${enrollment.courseId}-${enrollment.sectionId}?`,
+                          buttons: [
+                            {
+                              label: 'Yes',
+                              onClick: async () => {
+                                try {
+                                  const response = await fetch(
+                                      `${REGISTRAR_URL}/enrollments/${enrollment.enrollmentId}`,
+                                      {
+                                        method: 'DELETE',
+                                        headers: {
+                                          'Content-Type': 'application/json',
+                                          'Authorization': sessionStorage.getItem('jwt'),
+                                        },
+                                      }
+                                  );
+
+                                  if (response.ok) {
+                                    setMessage('Course dropped');
+                                    fetchEnrollments(term.year, term.semester);
+                                  } else {
+                                    const body = await response.json();
+                                    setMessage(body.errors?.[0] || body);
+                                  }
+                                } catch (err) {
+                                  setMessage(err.message);
+                                }
+                              },
+                            },
+                            {
+                              label: 'No',
+                            },
+                          ],
+                        })
+                    }
+                >
+                  Drop
+                </button>
+              </td>
+            </tr>
+        ))}
+        </tbody>
+      </table>
 
     </div>
   );
