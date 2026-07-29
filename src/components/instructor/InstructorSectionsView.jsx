@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from "react-router-dom";
 import { GRADEBOOK_URL } from '../../Constants';
 import SelectTerm from '../SelectTerm';
@@ -56,8 +56,26 @@ const InstructorSectionsView = () => {
               <td>{s.building}</td>
               <td>{s.room}</td>
               <td>{s.times}</td>
-              <td><Link id="enrollmentsLink" to="/enrollments" state={s}>Enrollments</Link></td>
-              <td><Link id="assignmentsLink" to="/assignments" state={s}>Assignments</Link></td>
+              {/*
+                * <Link state={...}> contract.
+                * EnrollmentsView and AssignmentsView read location.state and
+                * expect exactly these three properties:
+                *    secNo    - int     section number (primary key of the section)
+                *    courseId - String  course id, e.g. "cst438"  (display only)
+                *    secId    - int     section id, e.g. 1        (display only)
+                */}
+              <td>
+                <Link id="enrollmentsLink" to="/enrollments"
+                  state={{ secNo: s.secNo, courseId: s.courseId, secId: s.secId }}>
+                  Enrollments
+                </Link>
+              </td>
+              <td>
+                <Link id="assignmentsLink" to="/assignments"
+                  state={{ secNo: s.secNo, courseId: s.courseId, secId: s.secId }}>
+                  Assignments
+                </Link>
+              </td>
             </tr>
           ))}
         </tbody>
